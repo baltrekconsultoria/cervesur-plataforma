@@ -206,3 +206,12 @@ No se revelaron secretos ni mensajes de errores DB. El diagnóstico agrupa causa
 Fuentes oficiales:
 - https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal
 - https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group
+
+
+## 16. Revisión visual Entra App registrations (02/12/2026)
+
+Capturas del operador: \`Microsoft Entra > Registros de aplicaciones > Todas las aplicaciones\` en tenant Cervesur, sesión \`adminpbi@cercorp.com.pe\`, **28 aplicaciones encontradas**. No se observa registro con nombre inequívoco \`Cervesur\`, \`PortalBI\` o \`Power BI Monitor\`. Existe \`Portals-Monitor TRN\` con credencial indicada como vigente, pero **la captura no demuestra relación alguna con Cervesur**. Hay aplicaciones \`REPORTES GENERALES UVA-PIURA\` y otras cuyo propósito no debe inferirse solo del nombre. La columna Certificados y secretos indica vigencia visual, no autorización API, acceso a workspaces ni legitimidad de reutilización.
+
+**Decisión recomendada:** No reutilizar/modificar una app desconocida por parecido de nombre. Preparar un registro dedicado \`CERVESUR-MONITOR-POWERBI\` dentro del tenant, sujeto a autorización del administrador/cliente. Single tenant; registro sin redirect URI para client credentials. No generar ni compartir secretos durante inspección inicial. Comprobar primero opciones de permisos de registro y acceso del administrador Power BI al tenant setting para service principals. Crear grupo de seguridad dedicado y limitar habilitación al grupo, y permisos de workspace a los tres espacios. La herramienta de consulta usará GET y control de acceso en servidor; el permiso Write en dataset que exige el API no implica autorización operativa para modificar programaciones. No tocar el gateway ni los 169 refreshes.
+
+Microsoft Learn: https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal (señala que no son necesarios permisos delegados/aplicación configurados en Azure Portal para un SP destinado a Power BI REST); https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group .
