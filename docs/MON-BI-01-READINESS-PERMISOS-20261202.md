@@ -215,3 +215,18 @@ Capturas del operador: \`Microsoft Entra > Registros de aplicaciones > Todas las
 **Decisión recomendada:** No reutilizar/modificar una app desconocida por parecido de nombre. Preparar un registro dedicado \`CERVESUR-MONITOR-POWERBI\` dentro del tenant, sujeto a autorización del administrador/cliente. Single tenant; registro sin redirect URI para client credentials. No generar ni compartir secretos durante inspección inicial. Comprobar primero opciones de permisos de registro y acceso del administrador Power BI al tenant setting para service principals. Crear grupo de seguridad dedicado y limitar habilitación al grupo, y permisos de workspace a los tres espacios. La herramienta de consulta usará GET y control de acceso en servidor; el permiso Write en dataset que exige el API no implica autorización operativa para modificar programaciones. No tocar el gateway ni los 169 refreshes.
 
 Microsoft Learn: https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal (señala que no son necesarios permisos delegados/aplicación configurados en Azure Portal para un SP destinado a Power BI REST); https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group .
+
+
+## 17. Nueva aplicacion Microsoft Entra registrada (02/12/2026)
+
+- Nombre: `CERVESUR-MONITOR-POWERBI`; registro confirmando en tenant Cervesur, app Activado.
+- Application Client ID: `e55a94e2-6073-4a74-9fa9-935aa13221dc`.
+- Tenant ID: `133919af-32d5-4173-8d08-38d6a64d1c99` (mismo de las cuentas previamente ensayadas).
+- App registration Object ID: `9be79314-a327-48ad-97bc-b4cbb51d748d` (distinto del Enterprise Application / Service Principal Object ID).
+- Single tenant, sin redireccion; no se ha creado secreto/certificado.
+
+Estado: APP_REGISTRATION=PASS, SECURITY_GROUP=PENDING, TENANT_SETTING=PENDING, WORKSPACE_ACCESS=PENDING, APP_ONLY_TOKEN=PENDING, APP_ONLY_GET_HISTORY=PENDING.
+
+Proximo: grupo security dedicado `CERVESUR-PBI-MONITOR-SERVICE` con miembro exclusivamente la enterprise application / service principal de esta app; verificar ajuste Power BI tenant `Service principals can call Fabric public APIs` limitandolo a ese grupo. Agregar app/grupo a los tres workspaces cuando se compruebe autorizacion. El `GET refreshes` requiere Write sobre dataset, por lo que la app debe estar controlada para hacer exclusivamente GET desde backend. No habilitar los permisos de APIs de administrador ni opciones de crear workspaces o embedding (no requeridos por monitor). Elegir almacen seguro de credencial; certificado preferible para produccion.
+
+Fuentes: https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal ; https://learn.microsoft.com/en-us/power-bi/admin/service-admin-portal-about-tenant-settings
