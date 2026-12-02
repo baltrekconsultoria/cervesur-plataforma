@@ -188,3 +188,21 @@ Salida resumida aportada por operador:
 **Decisión:** antes de registrar/activar una nueva aplicación Microsoft Entra o modificar permisos, determinar cuál es el despliegue activo y clasificar sanitizadamente los cuatro \`NO_CONSULTABLE\`. Evitar registrar valores de los campos; basta con contadores por entorno y una categoría de bloqueo. Si se confirma que la plataforma productiva no tiene identidad de servicio, proponer principal de servicio dedicado al monitor, integrado mediante backend con secretos gestionados de forma segura y acceso a los workspaces necesarios; autorización del administrador Power BI requerida.
 
 **Microsoft:** Para acceder a API con identidad de servicio, el tenant requiere permitir principals de servicio y el workspace debe conceder acceso a la app o grupo de seguridad. La nomenclatura de configuración del tenant menciona Fabric aunque el cliente utilice Power BI sin contratar capacidad Fabric. GET refresh history de modelo en workspace exige Write sobre el modelo según documentación oficial.
+
+
+## 15. Cuatro instalaciones restantes: conexión/consulta fallida (02/12/2026)
+
+Resultado saneado:
+
+- \`cervesur-react-usuarios\`: \`BD_CONEXION_O_CONSULTA_FALLIDA\`
+- \`cervesur-react-admin\`: \`BD_CONEXION_O_CONSULTA_FALLIDA\`
+- \`cervesur-react-piloto\`: \`BD_CONEXION_O_CONSULTA_FALLIDA\`
+- \`cervesur-react-ro\`: \`BD_CONEXION_O_CONSULTA_FALLIDA\`
+
+No se revelaron secretos ni mensajes de errores DB. El diagnóstico agrupa causas distintas (conectividad, usuario/clave, permisos de SQL, esquema, etc.) y **no permite concluir que esas cuatro bases estén vacías o que carezcan de una identidad Microsoft**. Las otras cuatro consultadas sí tienen \`SECRETOS=0\`.
+
+**Decisión propuesta:** detener auditorías genéricas de copias históricas, identificar qué backend está atendiendo producción, y comprobar allí la configuración del servicio. Si la instancia activa carece de un servicio principal válido, configurar una identidad dedicada al monitor mediante el administrador Microsoft Entra/Power BI, habilitar solo su grupo de seguridad para la API y asignarla a los 3 workspaces, sin alterar los refreshes. La consulta de historial se debe limitar al método GET (aunque Power BI exige permiso Write sobre el dataset). El acceso interactivo de las cuentas humanas ya está probado; no equivale a acceso app-only.
+
+Fuentes oficiales:
+- https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal
+- https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group
