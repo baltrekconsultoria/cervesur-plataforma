@@ -60,3 +60,14 @@ Documentación:
 ¿La identidad de aplicación existente de Cervesur está autorizada mediante las configuraciones del tenant y tiene permiso suficiente sobre los workspaces de **ambas** cuentas para consultar `GET refresh history`? Si no, solicitar la habilitación limitada o una identidad de monitoreo específica.
 
 **Compromiso operativo:** no modificar programas de actualización ya funcionando; no cambiar Oracle/gateway; no recopilar contraseñas ni secretos en GitHub.
+
+
+## 7. Evidencia de autenticación interactiva, 02/12/2026
+
+La cuenta delegada `adminpbi@cercorp.com.pe` inició sesión mediante `Connect-PowerBIServiceAccount` en el tenant previamente identificado. Tres consultas iniciales a un workspace/modelo/historial devolvieron HTTP 401. Se cerró y reabrió la sesión de forma local, y se obtuvo token mediante `Get-PowerBIAccessToken` (sin imprimirlo).
+
+**Prueba posterior:** `Invoke-PowerBIRestMethod -Url groups -Method Get` = PASS (2 workspaces); `Invoke-RestMethod` directo a `/v1.0/myorg/groups` = PASS (2 workspaces). No hay evidencia aún de que el workspace de `CUENTAS_A.Corzo` esté incluido en esos dos ni de que el dataset/historial devuelva HTTP 200. El 401 inicial no permite concluir que la cuenta carezca de permisos de escritura sobre el dataset.
+
+**Puerta inmediata:** listar de forma saneada nombre e ID de los dos workspaces visibles, comparar contra workspace objetivo `PRESUPUESTO_OTROS`, y solo entonces probar GET dataset/historial. Si no está en la lista, verificar la segunda cuenta; **dos workspaces visibles no equivalen a dos cuentas Power BI**. No autorizar cambios de tenant, roles, client secrets ni programación hasta contar con resultados.
+
+**Alcance del PASS:** demuestra autenticación delegada interactiva, no una identidad desatendida para ejecutar el monitor en la plataforma.
