@@ -106,3 +106,18 @@ Para modelo `CENTROS_A.Diaz`, en `PRESUPUESTO_CRED_TEXT`, llamadas GET a listado
 **Siguiente gate:** cerrar sesión de Cuenta 1, iniciar sesión explícita con Cuenta 2, validar nombre de usuario antes de consultar y ejecutar `GET groups` → `GET datasets` → `GET refreshes` para modelo `CUENTAS_A.Corzo` en workspace `PRESUPUESTO_OTROS`. Seguidamente definir autenticación no interactiva del proceso servidor, con permisos adecuados y sin publicar tokens.
 
 **No ejecutar cambios:** programación de refreshes, gateway, Microsoft Entra, ni Oracle EBS.
+
+## 10. MON-BI-01D — Comprobación automática app-only preparada (02/12/2026)
+
+**Estado: QA preparado en GitHub, NO ejecutado todavía contra las credenciales reales del servidor.**
+
+- Revisión del backend: `PowerBIController::getAccessToken()` usa OAuth2 `client_credentials` con los identificadores/secretos de aplicación almacenados en `empresa`. Por ello existe una vía potencial para autenticar sin sesión humana. El acceso a `GET refreshes` no está demostrado solo por emitir tokens.
+- Herramienta incorporada: `ops/mon-bi/verify-app-auth-readonly.php`, solo CLI. Consulta los registros activos de `empresa` vía `backend/lib/db.php`, deduplica credenciales de app y solicita tokens usando la misma configuración existente. Después ejecuta únicamente `GET groups`, `GET datasets` y `GET refreshes` para modelos seleccionados. La petición de token `POST` es parte de OAuth, NO ejecuta ningún refresh en Power BI.
+- Runbook e interpretación de resultados: `ops/mon-bi/README.md`. El script está restringido a 12 identidades existentes y nunca imprime secretos, tokens ni respuesta completa de Microsoft.
+- Los dos objetivos son `CENTROS_A.Diaz` en `PRESUPUESTO_CRED_TEXT` y `CUENTAS_A.Corzo` en `PRESUPUESTO_OTROS`, cuyos historiales ya se consultaron con usuarios delegados.
+- El CI de backend revisa también la sintaxis PHP de `ops/mon-bi` en el PR; el resultado CI aún debe confirmarse.
+- No se implementó job automático ni se modificaron las programaciones, roles de Microsoft, secretos, gateway, Oracle o producción.
+
+**Puerta de aceptación:** `RESUMEN_TARGET_1=PASS` y `RESUMEN_TARGET_2=PASS` en el servidor autorizado. Si el token es válido pero el workspace no aparece o falla el historial con 401/403, no ampliar permisos automáticamente: registrar códigos, revisar habilitación de service principal mediante Microsoft Power BI Admin Portal y acceso de la aplicación al workspace.
+
+**Nota de licenciamiento:** no se necesita comprar Microsoft Fabric como producto. La opción de tenant para identidades de servicio puede aparecer como `Service principals can call Fabric public APIs`/`Allow service principals to use Power BI APIs` incluso si el cliente solo usa Power BI.
