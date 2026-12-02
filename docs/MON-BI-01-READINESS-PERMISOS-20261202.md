@@ -71,3 +71,15 @@ La cuenta delegada `adminpbi@cercorp.com.pe` inició sesión mediante `Connect-P
 **Puerta inmediata:** listar de forma saneada nombre e ID de los dos workspaces visibles, comparar contra workspace objetivo `PRESUPUESTO_OTROS`, y solo entonces probar GET dataset/historial. Si no está en la lista, verificar la segunda cuenta; **dos workspaces visibles no equivalen a dos cuentas Power BI**. No autorizar cambios de tenant, roles, client secrets ni programación hasta contar con resultados.
 
 **Alcance del PASS:** demuestra autenticación delegada interactiva, no una identidad desatendida para ejecutar el monitor en la plataforma.
+
+## 8. Conciliación de las dos cuentas, 02/12/2026
+
+La matriz histórica de noviembre permite diferenciar los permisos por cuenta, no solo por workspace: **Cuenta 1** (usuario de publicación principal) tiene 71 registros: 61 en PRESUPUESTO_CRED_TEXT y 10 asociados históricamente a CERVESUR_PILOTO_CREDITEX. **Cuenta 2** tiene 98 registros asociados a PRESUPUESTO_OTROS. No guardar las credenciales de esas cuentas en este documento público.
+
+El modelo CUENTAS_A.Corzo corresponde a Cuenta 2/PRESUPUESTO_OTROS; por tanto, la prueba GET con una sesión activa de Cuenta 1 no validaba ese recurso. El mensaje 401, sin comprobación de pertenencia/alcance, no demostraba falta de escritura sobre el dataset.
+
+Para Cuenta 1 se selecciona como modelo control **CENTROS_A.Diaz**, cuya ubicación Raíz/PRESUPUESTO_CRED_TEXT coincide entre la matriz y la captura actual. Secuencia GET: enumerar workspaces -> resolver el workspace por ID/nombre -> GET datasets de ese workspace -> resolver datasetId por nombre exacto -> GET refresh history. No usar GUID del modelo de Cuenta 2.
+
+**Discrepancia detectada:** CENTROS_A.Baquedano aparece en la matriz con workspace piloto pero con URL histórica al workspace principal; la captura actual lo muestra en la raíz de PRESUPUESTO_CRED_TEXT. Reconciliar con API antes de contar el modelo como existente en un workspace.
+
+**Estado actual:** autenticación delegated API GET groups = PASS (2 workspaces); falta demostrar lectura GET datasets y refreshes de CENTROS_A.Diaz y repetir después con Cuenta 2. Sin escrituras, sin cambios de programación.
