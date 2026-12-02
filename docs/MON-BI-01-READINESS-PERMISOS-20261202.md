@@ -166,3 +166,25 @@ Auditoría de solo lectura, ejecutada por el operador con la identidad \`www-dat
 **Interpretación:** la BD seleccionada no tiene tríos válidos \`tenant + client + secret\` y **no se efectuó ninguna llamada OAuth a Microsoft**. No significa que Microsoft esté rechazando credenciales ni que falte instalar un login; falta localizar la fuente de credenciales del despliegue operativo. El backend conserva soporte de código para \`client_credentials\`, pero eso no prueba que lo use la aplicación activa.
 
 **Siguiente paso:** contrastar de forma solo lectura las ocho instalaciones \`/var/www/cervesur\`, \`/opt/cervesur-react-usuarios\`, \`/opt/cervesur-react-admin\`, \`/opt/cervesur-react-prueba\`, \`/opt/cervesur-react-piloto\`, \`/opt/cervesur-react-ro\`, \`/opt/cervesur-react-compat\`, \`/opt/cervesur-react-admin-qa\`. Contar empresas, campos de aplicación presentes y credenciales completas por base, sin revelar hosts, nombres de BD, credenciales o tokens. Verificar que la base elegida corresponda a despliegue activo antes de reutilizar identidades. No modificar \`.env\`, permisos, tenant, roles ni cron.
+
+
+## 14. Resultado real — auditoría de ocho instalaciones (02/12/2026)
+
+Salida resumida aportada por operador:
+
+| Directorio | Estado de consulta | Empresas activas | Secretos Power BI | Credenciales completas |
+|---|---|---:|---:|---:|
+| /var/www/cervesur | BD PASS | 5 | 0 | 0 |
+| /opt/cervesur-react-usuarios | BD NO_CONSULTABLE | ? | ? | ? |
+| /opt/cervesur-react-admin | BD NO_CONSULTABLE | ? | ? | ? |
+| /opt/cervesur-react-prueba | BD PASS | 3 | 0 | 0 |
+| /opt/cervesur-react-piloto | BD NO_CONSULTABLE | ? | ? | ? |
+| /opt/cervesur-react-ro | BD NO_CONSULTABLE | ? | ? | ? |
+| /opt/cervesur-react-compat | BD PASS | 6 | 0 | 0 |
+| /opt/cervesur-react-admin-qa | BD PASS | 6 | 0 | 0 |
+
+**Interpretación confirmada:** ninguna de las cuatro bases efectivamente consultadas contiene \`powerbi_clientsecret\` para empresas activas. Las cuatro restantes son **indeterminadas**, no cero; \`NO_CONSULTABLE\` agrupa falta de lectura de .env, error de conexión, credenciales, y otros fallos. No hay evidencia de que la identidad existente carezca de autorización Microsoft: hasta ahora no se ha llamado al endpoint OAuth de la aplicación.
+
+**Decisión:** antes de registrar/activar una nueva aplicación Microsoft Entra o modificar permisos, determinar cuál es el despliegue activo y clasificar sanitizadamente los cuatro \`NO_CONSULTABLE\`. Evitar registrar valores de los campos; basta con contadores por entorno y una categoría de bloqueo. Si se confirma que la plataforma productiva no tiene identidad de servicio, proponer principal de servicio dedicado al monitor, integrado mediante backend con secretos gestionados de forma segura y acceso a los workspaces necesarios; autorización del administrador Power BI requerida.
+
+**Microsoft:** Para acceder a API con identidad de servicio, el tenant requiere permitir principals de servicio y el workspace debe conceder acceso a la app o grupo de seguridad. La nomenclatura de configuración del tenant menciona Fabric aunque el cliente utilice Power BI sin contratar capacidad Fabric. GET refresh history de modelo en workspace exige Write sobre el modelo según documentación oficial.
