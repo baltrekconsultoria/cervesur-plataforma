@@ -121,3 +121,12 @@ Para modelo `CENTROS_A.Diaz`, en `PRESUPUESTO_CRED_TEXT`, llamadas GET a listado
 **Puerta de aceptación:** `RESUMEN_TARGET_1=PASS` y `RESUMEN_TARGET_2=PASS` en el servidor autorizado. Si el token es válido pero el workspace no aparece o falla el historial con 401/403, no ampliar permisos automáticamente: registrar códigos, revisar habilitación de service principal mediante Microsoft Power BI Admin Portal y acceso de la aplicación al workspace.
 
 **Nota de licenciamiento:** no se necesita comprar Microsoft Fabric como producto. La opción de tenant para identidades de servicio puede aparecer como `Service principals can call Fabric public APIs`/`Allow service principals to use Power BI APIs` incluso si el cliente solo usa Power BI.
+
+
+## 11. MON-BI-01D — Preflight VPS realizado (02/12/2026)
+
+El operador se conectó a la VPS `192.168.200.12`, clonó la rama de diagnóstico en `~/cervesur-mon-bi-qa`, verificó el archivo `ops/mon-bi/verify-app-auth-readonly.php` y obtuvo `No syntax errors detected` en PHP 8.3.6. Extensión `pdo_mysql` presente.
+
+**Bloqueo pendiente:** el checkout aislado tiene `CONFIGURACION=NO_DISPONIBLE` porque `backend/.env` no se versiona. El probe de autenticación app-only **no se ha ejecutado**. Localizar el `.env` del backend operativo sin mostrar su contenido. Preferir acceso temporal de solo lectura desde el checkout QA, sin copiar secretos y eliminando toda referencia temporal al finalizar. Si no existe un `.env` utilizable, revisar el método real de provisión de configuración antes de ejecutar.
+
+**No confundir:** PHP lint PASS no equivale a autenticación app-only PASS ni a acceso a los 169 modelos. No modificar producción, ni permisos de archivos de producción, ni programación de refreshes.
