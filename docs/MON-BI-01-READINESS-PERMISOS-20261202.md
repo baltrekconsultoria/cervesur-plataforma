@@ -284,3 +284,14 @@ Capturas de Entra > Usuarios > AdminPBI > Roles asignados muestran 8 roles direc
 **Nuevo control antes de escalar:** la guia oficial de Fabric señala que administradores de usuarios de Microsoft 365 pueden asignar el rol Fabric Administrator desde el Centro de administracion Microsoft 365 (Usuarios > Usuarios activos > Administrar roles) segun politicas del tenant, aunque la asignacion de Entra requiera Privileged Role Administrator. Comprobar si la funcion esta disponible en la sesion actual; no autoasignar sin aprobacion del cliente. Alternativa preferible: el administrador autorizado modifica directamente el unico tenant setting del monitor.
 
 Fuente: https://learn.microsoft.com/en-us/fabric/admin/roles ; https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/assign-admin-roles?view=o365-worldwide ; https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal
+
+
+## 23. Microsoft 365: autoasignacion administrativa bloqueada (02/12/2026)
+
+Capturas de la consola Microsoft 365 sobre el usuario `adminpbi@cercorp.com.pe`, en Usuarios activos > AdminPBI > Administrar roles, muestran: `No tiene permiso para guardar los cambios` y `No puede editar su propia configuracion`. El control de roles esta deshabilitado. Los 8 roles existentes no incluyen Administrador de Fabric, Administrador global ni Administrador de roles con privilegios. **La ruta M365 no puede ser usada para autoasignacion desde esta cuenta.**
+
+**Siguiente decision:** no intentar elevacion por otras pantallas ni usar grupos administrativos existentes. Una identidad administrativa autorizada puede verificar el estado actual de `Tenant settings > Developer settings > Service principals can call Fabric public APIs` y, si hace falta, habilitar **solo** `CERVESUR-PBI-MONITOR-SERVICE`. Debido a que nuevos tenants pueden tener la opcion activa, comprobar antes de cambiar configuracion global. Alternativamente puede otorgarse rol de Fabric Administrator con autorizacion expresa y de duracion limitada a un operador, pero es mas amplio que ejecutar el unico ajuste.
+
+**Trabajo independiente que puede seguir:** con cada cuenta de Power BI administradora de sus workspaces, asignar a la identidad dedicada o al grupo su acceso a los tres workspaces para GET refresh history, solo cuando el cliente autorice el nivel de permisos. Microsoft exige Write sobre el dataset para ese endpoint: `Viewer` no basta. Considerar Contributor/Member y restringir programaticamente el backend a GET. No modificar las 169 programaciones.
+
+Fuente Microsoft: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer ; https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group ; https://learn.microsoft.com/en-us/power-bi/collaborate-share/service-give-access-new-workspaces .
