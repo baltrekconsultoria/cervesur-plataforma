@@ -230,3 +230,15 @@ Estado: APP_REGISTRATION=PASS, SECURITY_GROUP=PENDING, TENANT_SETTING=PENDING, W
 Proximo: grupo security dedicado `CERVESUR-PBI-MONITOR-SERVICE` con miembro exclusivamente la enterprise application / service principal de esta app; verificar ajuste Power BI tenant `Service principals can call Fabric public APIs` limitandolo a ese grupo. Agregar app/grupo a los tres workspaces cuando se compruebe autorizacion. El `GET refreshes` requiere Write sobre dataset, por lo que la app debe estar controlada para hacer exclusivamente GET desde backend. No habilitar los permisos de APIs de administrador ni opciones de crear workspaces o embedding (no requeridos por monitor). Elegir almacen seguro de credencial; certificado preferible para produccion.
 
 Fuentes: https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal ; https://learn.microsoft.com/en-us/power-bi/admin/service-admin-portal-about-tenant-settings
+
+
+## 18. Grupo de seguridad creado en Microsoft Entra (02/12/2026)
+
+Capturas del operador confirman:
+
+- Grupo: `CERVESUR-PBI-MONITOR-SERVICE`.
+- Object ID del grupo: `658f56a0-336b-42a4-aeeb-a54d3368ed28`.
+- Tipo `Seguridad`, membresia `Asignado`.
+- Creacion confirmada por notificacion de Entra; listado `1 grupo encontrado`.
+- **Membresia de la aplicacion todavia NO confirmada**; paso siguiente: Grupos > CERVESUR-PBI-MONITOR-SERVICE > Miembros > Agregar miembros > buscar `CERVESUR-MONITOR-POWERBI` y confirmar. Si la UI no permite localizar el service principal, resolver su Enterprise Application Object ID y evaluar Microsoft Graph con permisos adecuados. No confundir App Registration Object ID con Enterprise Application Object ID.
+- **No se han creado certificados/secretos ni activado acceso a API tenant ni workspaces**.
