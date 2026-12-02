@@ -1,0 +1,62 @@
+# CERVESUR — MON-BI-01: diagnóstico de autorizaciones y diseño de lectura de históricos
+
+Fecha: 2026-12-02  
+Estado: **DISEÑO / READINESS — BLOQUEADO PARA CONEXIÓN REAL HASTA VERIFICAR PERMISOS**  
+Alcance: módulo de monitoreo en la plataforma administrativa, **solo lectura** de estados/históricos de actualizaciones Power BI. No reprograma, ejecuta, cancela ni modifica modelos o refreshes.
+
+## 1. Evidencia verificada en repositorio (main, solo lectura)
+
+- `backend/controllers/PowerBIController.php` implementa obtención de un token con flujo OAuth 2.0 client_credentials para Power BI y configura el recurso de Power BI.
+- `backend/models/PowerBIModel.php` consulta los campos de aplicación Power BI (`powerbi_client`, `powerbi_clientsecret`, `powerbi_tenant`) y referencias (`grupo_id`, `reporte_id`) asociadas a los reportes. **La existencia de estos campos no prueba que la aplicación tenga acceso a los historiales ni demuestra que las dos cuentas pertenezcan al mismo tenant.**
+- `backend/router/PowerBIRouter.php` utiliza un flujo existente para obtener tokens de acceso a los reportes. Este flujo no debe reutilizarse exponiendo tokens administrativos en el navegador.
+- No se localizó implementación del monitor de historiales en los archivos inspeccionados. No se consultaron valores productivos de secretos, y no se ejecutó autenticación de Power BI.
+
+## 2. Requisitos efectivos Microsoft (pendientes de comprobar con el cliente)
+
+1. **Identidad de Microsoft Entra:** identificar para cada cuenta el tenant ID (solo identificador), app/client ID (solo identificador), clase de identidad, expiración de credenciales y si es una identidad compartida. No solicitar el secreto en chat o correo; preferir identidad dedicada de monitoreo o reutilizar solo tras revisar el alcance y aislamiento.
+2. **Configuración de tenant para service principal:** confirmar con Administrador de Fabric/Power BI que la identidad puede usar Power BI APIs/Fabric public APIs mediante grupo de seguridad específico, según el nombre mostrado en su tenant. No abrir privilegios a toda la organización.
+3. **Autorización en los workspaces:** añadir o verificar la identidad en los espacios de trabajo que contienen los modelos. El endpoint de historial exige permiso de escritura sobre el modelo, pese a ser una operación GET. Asignar la mínima función de workspace que permita realmente el endpoint; probar un único modelo antes de extenderla.
+4. **Dos cuentas y tenants:** validar si los dos usuarios de Power BI operan dentro de un tenant común o tenants diferentes. Si son distintos, gestionar identidad y autorización por tenant.
+5. **IDs y conciliación:** comprobar groupId/workspaceId y datasetId (modelo semántico) reales; el inventario de 169 informes no implica 169 modelos distintos ni garantiza que `reporte_id` sea `datasetId`.
+6. **Autorización funcional del cliente:** aprobar almacenamiento temporal y uso interno de metadatos de estados, errores y duración; definir personas autorizadas a ver el panel, periodo de retención y responsables de alertas. Evitar exponer consultas, credenciales, SQL o datos sensibles del origen.
+7. **No es requisito dar acceso a Oracle:** el módulo consume metadatos devueltos por Power BI, no consulta la vista Oracle pendiente de los estados financieros.
+
+## 3. Rutas API a validar SIN escrituras
+
+- `GET /v1.0/myorg/groups/{groupId}/datasets` — conciliación de modelos accesibles.
+- `GET /v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes?$top=...` — historial de refresh y errores; historial OneDrive excluido.
+- `GET /v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshSchedule` — calendario configurado.
+- `GET /v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes/{refreshId}` — detalles de una ejecución, cuando aplique.
+
+**No incorporar POST /refreshes, PATCH /refreshSchedule, endpoints administrativos tenant-wide ni cambios en gateway o credenciales.**
+
+## 4. Diferencia de modalidades OAuth
+
+- En modo **usuario delegado**, las llamadas requieren scopes OAuth pertinentes (ej. `Dataset.Read.All`) y el consentimiento que corresponda; permisos de dataset aplicables.
+- En modo **service principal / app-only**, Microsoft indica que no se requieren scopes delegados configurados en la aplicación para las Power BI REST APIs de usuario; el acceso se administra con tenant settings y permisos de workspace/modelo. No agregar scopes amplios ni consentimiento global por inercia.
+- Para este proyecto priorizar app-only con segregación y revisión de permisos. El hecho de obtener token OAuth no equivale a autorización a leer historial.
+
+Documentación:
+- https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group
+- https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-datasets-in-group
+- https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-schedule-in-group
+- https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal
+- https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer
+
+## 5. Puertas de entrega
+
+**MON-BI-01A — Inventario seguro:** tabla de cuentas, tenants (sin secretos), workspaces, modelo y referencia a reporte; conciliación de cardinalidad y permisos vigentes. Solo lectura.
+
+**MON-BI-01B — Validación de autenticación:** prueba manual de `GET` sobre 1 modelo por cuenta, registrar solo HTTP status, duración y errores saneados (401/403/200); no registrar access token ni secret. Gate: 200 y acceso verificable en ambos ámbitos.
+
+**MON-BI-01C — Ingesta de monitoreo:** job servidor con credencial segura, llamadas acotadas con limitación de tasa/backoff, snapshots idempotentes de historial y calendario; auditoría y retención configurada. No almacenar el texto íntegro de posibles errores sensibles.
+
+**MON-BI-02 — Vista administrativa:** ratio de cobertura semanal, estado del último refresh, atraso vs. horario, duración, seguimiento de fallos y filtros por cuenta/empresa/workspace. No interpretar 169 informes como 169 modelos sin conciliación.
+
+**MON-BI-03 — Avisos:** notificaciones con deduplicación y permisos; no automáticos hasta aprobación explícita.
+
+## 6. Pregunta única para resolver con el cliente o administrador de Microsoft
+
+¿La identidad de aplicación existente de Cervesur está autorizada mediante las configuraciones del tenant y tiene permiso suficiente sobre los workspaces de **ambas** cuentas para consultar `GET refresh history`? Si no, solicitar la habilitación limitada o una identidad de monitoreo específica.
+
+**Compromiso operativo:** no modificar programas de actualización ya funcionando; no cambiar Oracle/gateway; no recopilar contraseñas ni secretos en GitHub.
