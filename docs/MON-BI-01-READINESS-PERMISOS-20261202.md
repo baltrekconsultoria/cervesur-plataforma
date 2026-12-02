@@ -242,3 +242,16 @@ Capturas del operador confirman:
 - Creacion confirmada por notificacion de Entra; listado `1 grupo encontrado`.
 - **Membresia de la aplicacion todavia NO confirmada**; paso siguiente: Grupos > CERVESUR-PBI-MONITOR-SERVICE > Miembros > Agregar miembros > buscar `CERVESUR-MONITOR-POWERBI` y confirmar. Si la UI no permite localizar el service principal, resolver su Enterprise Application Object ID y evaluar Microsoft Graph con permisos adecuados. No confundir App Registration Object ID con Enterprise Application Object ID.
 - **No se han creado certificados/secretos ni activado acceso a API tenant ni workspaces**.
+
+
+## 19. Membresía del service principal confirmada (02/12/2026)
+
+Dos capturas de Microsoft Entra confirman que el grupo \`CERVESUR-PBI-MONITOR-SERVICE\` lista **1 miembro directo**: \`CERVESUR-MONITOR-POWERBI\`, tipo \`Entidad de servicio\`. Por tanto, \`SECURITY_GROUP_MEMBERSHIP=PASS\`.
+
+Tercera captura: sesión Power BI ubicada en el workspace \`PRESUPUESTO_CRED_TEXT\`, con el engranaje global de configuración en la parte superior. No hay evidencia aún de acceso a Tenant settings ni de haber habilitado la configuración.
+
+**Siguiente puerta:** entrar desde engranaje global > Portal de administración > Configuración del inquilino, o en experiencia nueva OneLake catalog > Govern > Configurations > Tenant settings. Buscar Developer settings > \`Service principals can call Fabric public APIs\` (antes \`Allow service principals to use Power BI APIs\`). Si está desactivado, restringir habilitación al grupo \`CERVESUR-PBI-MONITOR-SERVICE\` previa autorización; si ya está habilitado para toda la organización, **no cambiar la política global inadvertidamente**. Si la configuración no aparece, determinar si el usuario tiene el rol de administración necesario (Fabric/Power BI service admin o administrador global), no confundir con administrador de workspace.
+
+No habilitar \`Service principals can create workspaces, connections, and deployment pipelines\`, \`Service principals can access read-only admin APIs\`, ni \`Embed content in apps\` para este objetivo exclusivo de leer refresh history sin evidencia de necesidad.
+
+**Mantener:** \`APP_ONLY_TOKEN=PENDING\` y \`APP_ONLY_GET_HISTORY=PENDING\`, ya que aún no existe credencial de aplicación para prueba.
