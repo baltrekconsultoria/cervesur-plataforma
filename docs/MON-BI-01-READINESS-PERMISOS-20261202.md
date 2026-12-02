@@ -275,3 +275,12 @@ Evidencia visual: en Entra > Roles y administradores > Administrador de Fabric >
 **Interpretacion:** la sesion no puede gestionar ese rol desde la UI actual; no se ha verificado si `adminpbi` es miembro efectivo de alguno de los grupos o si tiene una asignacion PIM elegible. Es preciso revisar Roles asignados del usuario y PIM si aplica. No asignar el rol al grupo creado para la identidad de servicio, ni alterar los cuatro grupos existentes. Para otorgar un rol administrativo normalmente se requiere Global Administrator o Privileged Role Administrator. Alternativa de menor privilegio: que el administrador autorizado cambie directamente en Power BI Tenant settings la habilitacion de service principals restringida al grupo `CERVESUR-PBI-MONITOR-SERVICE`.
 
 Referencia: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal .
+
+
+## 22. Verificacion roles de AdminPBI y alternativa Microsoft 365 (02/12/2026)
+
+Capturas de Entra > Usuarios > AdminPBI > Roles asignados muestran 8 roles directos: Administrador de Exito, Administrador de SharePoint, Administrador de soporte, Administrador de Teams, Administrador de usuarios, Administrador del departamento de soporte tecnico, Lector de IA y Lector global. No aparece Administrador de Fabric, Administrador global, ni Administrador de roles con privilegios. Esto concuerda con que el portal Power BI de la cuenta no ofrece Configuracion del inquilino y que Entra tiene `Agregar asignaciones` deshabilitado.
+
+**Nuevo control antes de escalar:** la guia oficial de Fabric señala que administradores de usuarios de Microsoft 365 pueden asignar el rol Fabric Administrator desde el Centro de administracion Microsoft 365 (Usuarios > Usuarios activos > Administrar roles) segun politicas del tenant, aunque la asignacion de Entra requiera Privileged Role Administrator. Comprobar si la funcion esta disponible en la sesion actual; no autoasignar sin aprobacion del cliente. Alternativa preferible: el administrador autorizado modifica directamente el unico tenant setting del monitor.
+
+Fuente: https://learn.microsoft.com/en-us/fabric/admin/roles ; https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/assign-admin-roles?view=o365-worldwide ; https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal
