@@ -255,3 +255,14 @@ Tercera captura: sesión Power BI ubicada en el workspace \`PRESUPUESTO_CRED_TEX
 No habilitar \`Service principals can create workspaces, connections, and deployment pipelines\`, \`Service principals can access read-only admin APIs\`, ni \`Embed content in apps\` para este objetivo exclusivo de leer refresh history sin evidencia de necesidad.
 
 **Mantener:** \`APP_ONLY_TOKEN=PENDING\` y \`APP_ONLY_GET_HISTORY=PENDING\`, ya que aún no existe credencial de aplicación para prueba.
+
+
+## 20. Gate administrativo — Tenant settings no visible (02/12/2026)
+
+El operador accedio correctamente al portal de administracion Power BI con `adminpbi@cercorp.com.pe`, pero la navegacion solo muestra **Configuracion de la capacidad**, actualizar resumen, ayuda/soporte, estado del servicio y problemas conocidos. **Configuracion del inquilino/Tenant settings no esta visible**. Microsoft documenta que, sin el rol de administracion pertinente (Fabric Administrator / Power Platform Administrator / Global Administrator), el portal ofrece vistas reducidas y no permite administrar tenant settings. No es un requisito de comprar capacidad Fabric.
+
+**Siguiente paso:** comprobar en Microsoft Entra > Entra ID > Roles y administradores > `Administrador de Fabric` y `Administrador global` las asignaciones vigentes. Si la cuenta no tiene el rol apropiado, un administrador autorizado del cliente debe concederlo temporalmente segun principio de minimo privilegio o realizar directamente el cambio en tenant settings. No cambiar roles de forma unilateral.
+
+**Configuracion prevista una vez habilitado el acceso**: Tenant settings > Developer settings > `Service principals can call Fabric public APIs` restringido al grupo `CERVESUR-PBI-MONITOR-SERVICE` (Id. grupo `658f56a0-336b-42a4-aeeb-a54d3368ed28`), verificando politicas existentes antes de modificar; no habilitar globalmente. Persisten pendientes: permisos workspace y credenciales de aplicacion.
+
+Fuente Microsoft Learn: https://learn.microsoft.com/en-us/power-bi/admin/service-admin-administering-power-bi-in-your-organization ; https://learn.microsoft.com/en-us/power-bi/service-admin-role .
