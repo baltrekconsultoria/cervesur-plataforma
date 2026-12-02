@@ -266,3 +266,12 @@ El operador accedio correctamente al portal de administracion Power BI con `admi
 **Configuracion prevista una vez habilitado el acceso**: Tenant settings > Developer settings > `Service principals can call Fabric public APIs` restringido al grupo `CERVESUR-PBI-MONITOR-SERVICE` (Id. grupo `658f56a0-336b-42a4-aeeb-a54d3368ed28`), verificando politicas existentes antes de modificar; no habilitar globalmente. Persisten pendientes: permisos workspace y credenciales de aplicacion.
 
 Fuente Microsoft Learn: https://learn.microsoft.com/en-us/power-bi/admin/service-admin-administering-power-bi-in-your-organization ; https://learn.microsoft.com/en-us/power-bi/service-admin-role .
+
+
+## 21. Pantalla de asignaciones Administrador de Fabric (02/12/2026)
+
+Evidencia visual: en Entra > Roles y administradores > Administrador de Fabric > Asignaciones, el boton `Agregar asignaciones` aparece deshabilitado en la sesion `adminpbi@cercorp.com.pe`. La tabla presenta **cuatro grupos** asignados: `AdminAgents`, `Cloud SaaS`, `HelpdeskAgents`, `SalesAgents`. Se rectifica la lectura previa de `0` en una pantalla de resumen: no corresponde concluir que el rol carece de asignaciones.
+
+**Interpretacion:** la sesion no puede gestionar ese rol desde la UI actual; no se ha verificado si `adminpbi` es miembro efectivo de alguno de los grupos o si tiene una asignacion PIM elegible. Es preciso revisar Roles asignados del usuario y PIM si aplica. No asignar el rol al grupo creado para la identidad de servicio, ni alterar los cuatro grupos existentes. Para otorgar un rol administrativo normalmente se requiere Global Administrator o Privileged Role Administrator. Alternativa de menor privilegio: que el administrador autorizado cambie directamente en Power BI Tenant settings la habilitacion de service principals restringida al grupo `CERVESUR-PBI-MONITOR-SERVICE`.
+
+Referencia: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal .
