@@ -130,3 +130,18 @@ El operador se conectó a la VPS `192.168.200.12`, clonó la rama de diagnóstic
 **Bloqueo pendiente:** el checkout aislado tiene `CONFIGURACION=NO_DISPONIBLE` porque `backend/.env` no se versiona. El probe de autenticación app-only **no se ha ejecutado**. Localizar el `.env` del backend operativo sin mostrar su contenido. Preferir acceso temporal de solo lectura desde el checkout QA, sin copiar secretos y eliminando toda referencia temporal al finalizar. Si no existe un `.env` utilizable, revisar el método real de provisión de configuración antes de ejecutar.
 
 **No confundir:** PHP lint PASS no equivale a autenticación app-only PASS ni a acceso a los 169 modelos. No modificar producción, ni permisos de archivos de producción, ni programación de refreshes.
+
+
+## 12. MON-BI-01D — Resultado real del probe app-only en VPS (02/12/2026)
+
+El operador ejecutó el CLI en un entorno temporal de permisos apropiados como `www-data`, con acceso de lectura al `/var/www/cervesur/backend/.env`. PHP lint = PASS, la consulta SELECT a `empresa` no devolvió excepción, y el resultado del script fue:
+
+```
+MON_BI_APP_PROBE=READ_ONLY
+APLICACIONES_CON_CREDENCIALES=0
+RESULTADO=REVISAR_CANTIDAD_APLICACIONES
+```
+
+**Diagnóstico:** no se encontró ninguna terna tenant/client/secret que pasara los filtros del script entre las empresas activas de la base indicada por ese `.env`. Esto **no es** error de Microsoft ni evidencia de falta de permisos service principal: no se llegó a pedir token. Posibles motivos: credenciales ausentes, tenant/client que no cumplen el patrón de UUID, o `.env` de una instalación no correspondiente a la aplicación productiva. Tampoco se conoce aún cuántas empresas activas hay en esa base.
+
+**Siguiente puerta de diagnóstico de solo lectura:** contar empresas activas y presencia/validez de cada uno de los tres campos, sin imprimir valores de credenciales, y confirmar que el backend activo usa la base esperada. No copiar secretos a GitHub ni alterar `.env`, permisos, datos o programaciones.
