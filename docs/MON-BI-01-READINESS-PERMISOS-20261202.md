@@ -83,3 +83,26 @@ Para Cuenta 1 se selecciona como modelo control **CENTROS_A.Diaz**, cuya ubicaci
 **Discrepancia detectada:** CENTROS_A.Baquedano aparece en la matriz con workspace piloto pero con URL histórica al workspace principal; la captura actual lo muestra en la raíz de PRESUPUESTO_CRED_TEXT. Reconciliar con API antes de contar el modelo como existente en un workspace.
 
 **Estado actual:** autenticación delegated API GET groups = PASS (2 workspaces); falta demostrar lectura GET datasets y refreshes de CENTROS_A.Diaz y repetir después con Cuenta 2. Sin escrituras, sin cambios de programación.
+
+## 9. MON-BI-01B — GET historial PASS en Cuenta 1 (02/12/2026)
+
+**Evidencia enviada por operador (PowerShell, solo lectura):** identidad interactiva de Cuenta 1, workspaces enumerados en respuesta API:
+- `PRESUPUESTO_CRED_TEXT` — `90fbc024-1022-4994-bd37-17c9999f7804`.
+- `CERVESUR_PILOTO_CREDITEX` — `a7c98bef-5578-4bbb-8457-89f0f00776db`.
+
+Para modelo `CENTROS_A.Diaz`, en `PRESUPUESTO_CRED_TEXT`, llamadas GET a listado de workspaces, listado de datasets e historial del dataset = **PASS**. El ID real de dataset fue descubierto por la API, sin utilizar IDs de otro workspace. 
+
+**Respuesta del historial:**
+
+| Tipo | Inicio UTC | Fin UTC | Estado | Duración |
+|---|---|---|---|---|
+| Scheduled | 2026-12-02 05:01:07.227 | 2026-12-02 06:10:51.617 | Completed | 01:09:44.390 |
+| Scheduled | 2026-11-25 05:01:05.127 | 2026-11-25 06:11:46.290 | Completed | 01:10:41.163 |
+| WebModeling | 2026-11-03 03:51:50.150 | 2026-11-03 04:53:37.637 | Completed | 01:01:47.487 |
+| OnDemand | 2026-07-06 16:17:19.070 | 2026-07-06 18:31:17.693 | Completed | 02:13:58.623 |
+
+**Hallazgos:** cuenta 1 puede consultar historiales con autenticación **delegada interactiva**. Las dos últimas ejecuciones programadas de A.Diaz duran 69m44s y 70m41s (promedio ~70m13s), dato para calibrar carga. Las cuatro entradas retornadas no prueban cobertura ni estado del resto de los 169 informes.
+
+**Siguiente gate:** cerrar sesión de Cuenta 1, iniciar sesión explícita con Cuenta 2, validar nombre de usuario antes de consultar y ejecutar `GET groups` → `GET datasets` → `GET refreshes` para modelo `CUENTAS_A.Corzo` en workspace `PRESUPUESTO_OTROS`. Seguidamente definir autenticación no interactiva del proceso servidor, con permisos adecuados y sin publicar tokens.
+
+**No ejecutar cambios:** programación de refreshes, gateway, Microsoft Entra, ni Oracle EBS.
