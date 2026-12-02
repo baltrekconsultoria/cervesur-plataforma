@@ -145,3 +145,24 @@ RESULTADO=REVISAR_CANTIDAD_APLICACIONES
 **Diagnóstico:** no se encontró ninguna terna tenant/client/secret que pasara los filtros del script entre las empresas activas de la base indicada por ese `.env`. Esto **no es** error de Microsoft ni evidencia de falta de permisos service principal: no se llegó a pedir token. Posibles motivos: credenciales ausentes, tenant/client que no cumplen el patrón de UUID, o `.env` de una instalación no correspondiente a la aplicación productiva. Tampoco se conoce aún cuántas empresas activas hay en esa base.
 
 **Siguiente puerta de diagnóstico de solo lectura:** contar empresas activas y presencia/validez de cada uno de los tres campos, sin imprimir valores de credenciales, y confirmar que el backend activo usa la base esperada. No copiar secretos a GitHub ni alterar `.env`, permisos, datos o programaciones.
+
+
+## 13. MON-BI-01D — Conteo de credenciales productivas consultadas (02/12/2026)
+
+Auditoría de solo lectura, ejecutada por el operador con la identidad \`www-data\` sobre la base configurada en \`/var/www/cervesur/backend/.env\`:
+
+| Indicador | Conteo |
+|---|---:|
+| EMPRESAS_ACTIVAS | 5 |
+| TENANT_PRESENTE | 1 |
+| TENANT_FORMATO_VALIDO | 0 |
+| CLIENT_PRESENTE | 1 |
+| CLIENT_FORMATO_VALIDO | 0 |
+| SECRET_PRESENTE | 0 |
+| CREDENCIALES_COMPLETAS | 0 |
+| CREDENCIALES_VALIDAS | 0 |
+| DIAGNOSTICO | PASS_SOLO_LECTURA |
+
+**Interpretación:** la BD seleccionada no tiene tríos válidos \`tenant + client + secret\` y **no se efectuó ninguna llamada OAuth a Microsoft**. No significa que Microsoft esté rechazando credenciales ni que falte instalar un login; falta localizar la fuente de credenciales del despliegue operativo. El backend conserva soporte de código para \`client_credentials\`, pero eso no prueba que lo use la aplicación activa.
+
+**Siguiente paso:** contrastar de forma solo lectura las ocho instalaciones \`/var/www/cervesur\`, \`/opt/cervesur-react-usuarios\`, \`/opt/cervesur-react-admin\`, \`/opt/cervesur-react-prueba\`, \`/opt/cervesur-react-piloto\`, \`/opt/cervesur-react-ro\`, \`/opt/cervesur-react-compat\`, \`/opt/cervesur-react-admin-qa\`. Contar empresas, campos de aplicación presentes y credenciales completas por base, sin revelar hosts, nombres de BD, credenciales o tokens. Verificar que la base elegida corresponda a despliegue activo antes de reutilizar identidades. No modificar \`.env\`, permisos, tenant, roles ni cron.
