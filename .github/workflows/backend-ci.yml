@@ -45,8 +45,8 @@ jobs:
           docker run --rm --network none \
             --volume "$GITHUB_WORKSPACE:/work:ro" --workdir /work \
             cervesur-ci-php:local sh -lc '
-              find backend tests -type f -name "*.php" -print0 | xargs -0 -r -n 1 php -l >/dev/null
-              count=$(find backend tests -type f -name "*.php" | wc -l)
+              find backend tests ops/mon-bi -type f -name "*.php" -print0 | xargs -0 -r -n 1 php -l >/dev/null
+              count=$(find backend tests ops/mon-bi -type f -name "*.php" | wc -l)
               echo "PHP syntax: ${count} files passed"
             '
 
